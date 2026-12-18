@@ -34,6 +34,8 @@ cambia la contraseña en **Cuenta** y borra `APP_ADMIN_PASS` del `.env`.
 cd /var/www/html/sopa && git pull && php autoschema.php && sudo bash deploy/install.sh
 ```
 
+`autoschema.php` aplica solo las migraciones pendientes (columnas/tablas nuevas) sin tocar los datos.
+
 Si cambias `DOWNLOAD_DIR`, `ARIA2_SECRET`, `DEFAULT_CONNECTIONS` o `MAX_CONCURRENT_DOWNLOADS`,
 vuelve a ejecutar `sudo bash deploy/install.sh`.
 
@@ -46,13 +48,16 @@ Navegador ──(fetch cada 1 s)──▶ public/index.php ──▶ Controller 
                                                                                          │ 16 conexiones HTTP Range
                                                                                          ▼
                                                                                    DOWNLOAD_DIR
+bin/worker.php (servicio sopa-worker) ──cada 3 s──▶ DownloadService::sync() ──▶ avisos de Telegram
 ```
 
 * **aria2** descarga partiendo el archivo en segmentos con varias conexiones y los escribe en su posición
   (no hay que unir pedazos). Guarda su sesión en `storage/aria2/session.txt`, así las descargas
   sobreviven a reinicios.
-* **MySQL** guarda el historial. Cada vez que el frontend consulta `downloads/list`, `DownloadService::sync()`
-  copia el estado de aria2 a la tabla `downloads`.
+* **MySQL** guarda el historial. `DownloadService::sync()` copia el estado de aria2 a la tabla `downloads`
+  cada vez que el frontend consulta `downloads/list` **y** cada 3 s desde el worker (`sopa-worker`),
+  así los avisos de Telegram llegan aunque nadie tenga la página abierta. Cada aviso se envía una sola vez
+  (columna `notified_event`) aunque la web y el worker sincronicen al mismo tiempo.
 * Antes de empezar se hace un `HEAD` para conocer el tamaño y se rechaza si no cabe en disco
   (respetando `DISK_RESERVE_MB`). Si aria2 falla por falta de espacio, se borra el parcial.
 
@@ -66,14 +71,17 @@ app/
   Config/Env.php
   Core/                 Router, Controller, View, Database, Auth, Csrf
   DTO/                  UserDTO, DownloadDTO, FileDTO
-  DAO/                  UserDAO, DownloadDAO, LoginAttemptDAO
-  Services/             Aria2Client, DownloadService, FileService, UrlValidator, RemoteProbe
-  Controllers/          Auth, Download, File, Account
+  DAO/                  UserDAO, DownloadDAO, SettingDAO, LoginAttemptDAO
+  Services/             Aria2Client, DownloadService, FileService, SettingsService, UrlValidator, RemoteProbe,
+                        NetworkService (/proc/net/dev), TelegramService, NotificationService
+  Controllers/          Auth, Download, File, Settings, Account
   Views/                layout + vistas Bootstrap
+bin/worker.php          sincronización en segundo plano (servicio sopa-worker)
 public/                 lo único expuesto por Apache (index.php + assets)
 storage/downloads/      archivos descargados
-storage/aria2/          aria2.conf, session.txt, aria2.log
-deploy/                 install.sh y render.php (genera aria2.conf, unidad systemd y conf de Apache)
+storage/aria2/          aria2.conf, session.txt, aria2.log, dht.dat
+storage/torrents/       .torrent subidos (para poder reintentar)
+deploy/                 install.sh y render.php (genera aria2.conf, unidades systemd y conf de Apache)
 ```
 
 ## Fases
@@ -84,7 +92,35 @@ deploy/                 install.sh y render.php (genera aria2.conf, unidad syste
 | 2 | Pausar, reanudar, cancelar (borra parcial), reintentar, conexiones por descarga | ✅ |
 | 3 | Gestor de archivos: listar, bajar al PC (con reanudación HTTP Range), borrar, espacio en disco | ✅ |
 | 4 | Login con límite de intentos, CSRF, protección SSRF, cola (`MAX_CONCURRENT_DOWNLOADS`) | ✅ |
-| 5 | Pendiente: límite de velocidad global/por descarga, checksum SHA256, subcarpetas, torrents/magnet, notificaciones | ⏳ |
+| 5 | Límite de velocidad global y por descarga (en caliente), verificación SHA-256, subcarpetas, torrents (.torrent y magnet), notificaciones | ✅ |
+| 6 | Modal para agregar enlaces, gráfica de tráfico de red en vivo, avisos por Telegram + worker en segundo plano | ✅ |
+| 7 | Ideas: descargar carpetas como .zip, programar descargas por horario, API/extensión de navegador para mandar enlaces | 💡 |
+
+### Fase 5 en detalle
+
+* **Límite de velocidad**: global en *Ajustes* (se guarda en MySQL y se reaplica solo si aria2 se reinicia)
+  y por descarga desde el botón <kbd>velocímetro</kbd> de cada tarjeta, sin pausarla.
+* **SHA-256**: en *Opciones avanzadas* pega el hash esperado; aria2 verifica el archivo al terminar y lo marca
+  como error si no coincide. En *Archivos* el botón de huella calcula el SHA-256 de cualquier archivo.
+* **Subcarpetas**: campo *Carpeta* al agregar (con sugerencias), navegación con migas de pan, crear y borrar carpetas.
+* **Torrents**: enlaces `magnet:` en la pestaña *Enlaces* o subida de `.torrent` en la pestaña *Torrent*.
+  El ratio de compartición se configura en *Ajustes* (0 = dejar de compartir al terminar).
+  Para mejores velocidades abre los puertos **6881-6889 TCP/UDP** en tu firewall/router.
+* **Notificaciones**: aviso en pantalla al completar o fallar una descarga, progreso en el título de la pestaña,
+  y notificaciones del sistema (botón 🔔) cuando la app se sirve por **HTTPS** o `localhost`.
+
+### Fase 6 en detalle
+
+* **Agregar desde un modal**: botón *Agregar* → una fila por enlace. Si pegas varios enlaces juntos se separan solos;
+  <kbd>Enter</kbd> crea otra fila y <kbd>Ctrl</kbd>+<kbd>Enter</kbd> descarga. Con <kbd>Ctrl</kbd>+<kbd>V</kbd> en cualquier
+  parte de la página (fuera de un campo) se abre el modal con los enlaces ya puestos, y soltar un `.torrent` en la página
+  abre la pestaña de torrents. Los enlaces rechazados se quedan en el modal con su error.
+* **Tráfico de red**: gráfica de los últimos 2 minutos con bajada y subida de la interfaz elegida (por defecto la de la
+  ruta a internet), en Kbps/Mbps/Gbps, con el pico y un detalle al pasar el mouse. Lee `/proc/net/dev`, así que mide
+  **todo** el tráfico del servidor, no solo el de aria2.
+* **Telegram** (*Ajustes → Avisos por Telegram*): crea un bot con @BotFather, pega el token, presiona *Detectar* para
+  elegir tu chat o grupo y *Enviar prueba*. Eventos: agregada, completada (con tamaño, duración y velocidad media),
+  error (con el motivo), cancelada y reiniciada. Si defines `APP_URL` en `.env`, el aviso trae un enlace a la app.
 
 ## Seguridad
 
@@ -93,11 +129,13 @@ deploy/                 install.sh y render.php (genera aria2.conf, unidad syste
 * Todas las acciones POST llevan token CSRF.
 * URLs: solo http/https/ftp y se bloquean IPs privadas/reservadas (`ALLOW_PRIVATE_HOSTS=false`).
 * El RPC de aria2 escucha solo en 127.0.0.1 y requiere `ARIA2_SECRET`.
+* El token del bot de Telegram se guarda en MySQL y nunca se manda al navegador (solo una versión enmascarada).
 
 ## Comandos útiles
 
 ```bash
-systemctl status sopa-aria2
+systemctl status sopa-aria2 sopa-worker
 journalctl -u sopa-aria2 -f
+journalctl -u sopa-worker -f        # errores del worker (aria2 o MySQL caídos)
 tail -f storage/aria2/aria2.log
 ```

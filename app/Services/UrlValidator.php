@@ -19,6 +19,13 @@ final class UrlValidator
         if ($url === '' || strlen($url) > 4000) {
             throw new InvalidArgumentException('URL vacía o demasiado larga');
         }
+        // Enlaces magnet de BitTorrent: no tienen host que validar
+        if (str_starts_with(strtolower($url), 'magnet:?')) {
+            if (!preg_match('/[?&]xt=urn:btih:([a-f0-9]{40}|[a-z2-7]{32})(&|$)/i', $url)) {
+                throw new InvalidArgumentException('Enlace magnet inválido (falta xt=urn:btih:…)');
+            }
+            return $url;
+        }
         if (filter_var($url, FILTER_VALIDATE_URL) === false) {
             throw new InvalidArgumentException('URL inválida');
         }

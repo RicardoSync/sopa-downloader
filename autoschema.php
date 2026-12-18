@@ -59,6 +59,14 @@ $tables = [
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         SQL,
 
+    'settings' => <<<SQL
+        CREATE TABLE IF NOT EXISTS settings (
+            name       VARCHAR(64)  NOT NULL PRIMARY KEY,
+            value      VARCHAR(255) NOT NULL,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        SQL,
+
     'login_attempts' => <<<SQL
         CREATE TABLE IF NOT EXISTS login_attempts (
             id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -67,6 +75,17 @@ $tables = [
             INDEX idx_ip_time (ip, attempted_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         SQL,
+];
+
+// Columnas agregadas después de la primera versión (migraciones idempotentes)
+$columns = [
+    'downloads' => [
+        'kind'        => "ENUM('http','torrent') NOT NULL DEFAULT 'http' AFTER url",
+        'subdir'      => "VARCHAR(255) NULL AFTER file_path",
+        'speed_limit' => "INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'KB/s, 0 = sin límite' AFTER max_connections",
+        'checksum'    => "CHAR(64) NULL COMMENT 'SHA-256 esperado' AFTER speed_limit",
+        'notified_event' => "VARCHAR(16) NULL COMMENT 'último aviso de Telegram enviado' AFTER error_message",
+    ],
 ];
 
 try {
@@ -78,6 +97,19 @@ try {
     foreach ($tables as $name => $sql) {
         $pdo->exec($sql);
         echo "✔ Tabla {$name}\n";
+    }
+
+    $exists = $pdo->prepare(
+        'SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?'
+    );
+    foreach ($columns as $table => $defs) {
+        foreach ($defs as $column => $definition) {
+            $exists->execute([$dbName, $table, $column]);
+            if ((int) $exists->fetchColumn() === 0) {
+                $pdo->exec("ALTER TABLE `{$table}` ADD COLUMN `{$column}` {$definition}");
+                echo "✔ Columna {$table}.{$column} agregada\n";
+            }
+        }
     }
 
     $users = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();

@@ -19,10 +19,14 @@ final class DownloadDAO
     public function create(DownloadDTO $d): int
     {
         $stmt = $this->db->prepare(
-            'INSERT INTO downloads (user_id, url, gid, file_name, max_connections, status)
-             VALUES (?, ?, ?, ?, ?, ?)'
+            'INSERT INTO downloads
+                (user_id, url, kind, gid, file_name, subdir, max_connections, speed_limit, checksum, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
-        $stmt->execute([$d->userId, $d->url, $d->gid, $d->fileName, $d->maxConnections, $d->status]);
+        $stmt->execute([
+            $d->userId, $d->url, $d->kind, $d->gid, $d->fileName, $d->subdir,
+            $d->maxConnections, $d->speedLimit, $d->checksum, $d->status,
+        ]);
         return (int) $this->db->lastInsertId();
     }
 
@@ -58,16 +62,37 @@ final class DownloadDAO
     {
         $stmt = $this->db->prepare(
             'UPDATE downloads SET
-                gid = ?, file_name = ?, file_path = ?, total_bytes = ?, completed_bytes = ?,
+                gid = ?, kind = ?, file_name = ?, file_path = ?, speed_limit = ?, total_bytes = ?, completed_bytes = ?,
                 download_speed = ?, connections = ?, status = ?, error_message = ?,
                 completed_at = IF(? = \'done\' AND completed_at IS NULL, NOW(), completed_at)
              WHERE id = ?'
         );
         $stmt->execute([
-            $d->gid, $d->fileName, $d->filePath, $d->totalBytes, $d->completedBytes,
+            $d->gid, $d->kind, $d->fileName, $d->filePath, $d->speedLimit, $d->totalBytes, $d->completedBytes,
             $d->downloadSpeed, $d->connections, $d->status, $d->errorMessage,
             $d->status, $d->id,
         ]);
+    }
+
+    /**
+     * Reserva el aviso de un evento para que solo una petición lo envíe
+     * (la web y el worker sincronizan a la vez). true = este proceso debe enviarlo.
+     */
+    public function claimNotification(int $id, string $event): bool
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE downloads SET notified_event = ? WHERE id = ? AND (notified_event IS NULL OR notified_event <> ?)'
+        );
+        $stmt->execute([$event, $id, $event]);
+        return $stmt->rowCount() === 1;
+    }
+
+    /** URLs .torrent subidos que siguen referenciados (para no borrar su archivo). */
+    public function countByUrl(string $url): int
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM downloads WHERE url = ?');
+        $stmt->execute([$url]);
+        return (int) $stmt->fetchColumn();
     }
 
     public function delete(int $id): void

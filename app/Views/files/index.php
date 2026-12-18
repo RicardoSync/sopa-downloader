@@ -2,7 +2,18 @@
 use App\Core\Csrf;
 use App\Core\View;
 
+/** @var App\DTO\FileDTO[] $items */
 $barClass = $disk['percent'] >= 90 ? 'bg-danger' : ($disk['percent'] >= 75 ? 'bg-warning' : 'bg-success');
+$csrf = View::e(Csrf::token());
+
+// Migas de pan: raíz / isos / ubuntu
+$crumbs = [];
+$acc = '';
+foreach ($path === '' ? [] : explode('/', $path) as $seg) {
+    $acc = ltrim("{$acc}/{$seg}", '/');
+    $crumbs[] = [$seg, $acc];
+}
+$parent = $path === '' ? null : (dirname($path) === '.' ? '' : dirname($path));
 ?>
 <div class="card shadow-sm mb-4">
     <div class="card-body">
@@ -24,11 +35,39 @@ $barClass = $disk['percent'] >= 90 ? 'bg-danger' : ($disk['percent'] >= 75 ? 'bg
 </div>
 
 <div class="card shadow-sm">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <span class="fw-semibold"><i class="bi bi-folder2-open"></i> Archivos descargados</span>
-        <input class="form-control form-control-sm w-auto" type="search" id="file-filter" placeholder="Buscar…">
+    <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+        <nav aria-label="Ruta">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item <?= $path === '' ? 'active' : '' ?>">
+                    <a href="<?= View::url('files/index') ?>"><i class="bi bi-house"></i> Descargas</a>
+                </li>
+                <?php foreach ($crumbs as $i => [$label, $rel]): ?>
+                    <?php if ($i === count($crumbs) - 1): ?>
+                        <li class="breadcrumb-item active"><?= View::e($label) ?></li>
+                    <?php else: ?>
+                        <li class="breadcrumb-item"><a href="<?= View::url('files/index', ['path' => $rel]) ?>"><?= View::e($label) ?></a></li>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </ol>
+        </nav>
+        <div class="d-flex gap-2">
+            <input class="form-control form-control-sm w-auto" type="search" id="file-filter" placeholder="Buscar…">
+            <button class="btn btn-sm btn-outline-primary text-nowrap" type="button" data-bs-toggle="collapse" data-bs-target="#mkdir-box">
+                <i class="bi bi-folder-plus"></i> Carpeta
+            </button>
+        </div>
     </div>
-    <?php if ($files === []): ?>
+
+    <div class="collapse border-bottom" id="mkdir-box">
+        <form method="post" action="<?= View::url('files/mkdir') ?>" class="p-3 d-flex gap-2">
+            <input type="hidden" name="_csrf" value="<?= $csrf ?>">
+            <input type="hidden" name="parent" value="<?= View::e($path) ?>">
+            <input class="form-control form-control-sm" name="name" placeholder="Nombre de la nueva carpeta" required maxlength="200">
+            <button class="btn btn-sm btn-primary" type="submit">Crear</button>
+        </form>
+    </div>
+
+    <?php if ($items === [] && $parent === null): ?>
         <div class="card-body text-center text-body-secondary py-5">
             <i class="bi bi-inbox display-6 d-block mb-2"></i> Todavía no hay archivos terminados.
         </div>
@@ -44,22 +83,50 @@ $barClass = $disk['percent'] >= 90 ? 'bg-danger' : ($disk['percent'] >= 75 ? 'bg
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($files as $f): ?>
+                <?php if ($parent !== null): ?>
+                    <tr>
+                        <td colspan="4">
+                            <a class="text-decoration-none" href="<?= View::url('files/index', ['path' => $parent]) ?>">
+                                <i class="bi bi-arrow-90deg-up"></i> ..
+                            </a>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+                <?php foreach ($items as $f): ?>
                     <tr data-name="<?= View::e(mb_strtolower($f->name)) ?>">
-                        <td class="text-break"><i class="bi bi-file-earmark text-body-secondary"></i> <?= View::e($f->name) ?></td>
-                        <td class="text-end text-nowrap"><?= View::bytes($f->size) ?></td>
+                        <td class="text-break">
+                            <?php if ($f->isDir): ?>
+                                <a class="text-decoration-none fw-semibold" href="<?= View::url('files/index', ['path' => $f->path]) ?>">
+                                    <i class="bi bi-folder-fill text-warning"></i> <?= View::e($f->name) ?>
+                                </a>
+                            <?php else: ?>
+                                <i class="bi bi-file-earmark text-body-secondary"></i> <?= View::e($f->name) ?>
+                                <div class="font-monospace small text-body-secondary text-break d-none" data-hash-for="<?= View::e($f->path) ?>"></div>
+                            <?php endif; ?>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <?= $f->isDir ? '<span class="text-body-secondary small">' . $f->items . ' elem.</span>' : View::bytes($f->size) ?>
+                        </td>
                         <td class="d-none d-md-table-cell text-nowrap small text-body-secondary">
                             <?= date('Y-m-d H:i', $f->modifiedAt) ?>
                         </td>
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-primary" title="Bajar a mi equipo"
-                               href="<?= View::url('files/download', ['name' => $f->name]) ?>">
-                                <i class="bi bi-download"></i>
-                            </a>
+                            <?php if (!$f->isDir): ?>
+                                <a class="btn btn-sm btn-primary" title="Bajar a mi equipo"
+                                   href="<?= View::url('files/download', ['path' => $f->path]) ?>">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                                <button class="btn btn-sm btn-outline-secondary" type="button" title="Calcular SHA-256"
+                                        data-hash="<?= View::e($f->path) ?>">
+                                    <i class="bi bi-fingerprint"></i>
+                                </button>
+                            <?php endif; ?>
                             <form method="post" action="<?= View::url('files/delete') ?>" class="d-inline"
-                                  onsubmit="return confirm('¿Borrar este archivo del servidor?');">
-                                <input type="hidden" name="_csrf" value="<?= View::e(Csrf::token()) ?>">
-                                <input type="hidden" name="name" value="<?= View::e($f->name) ?>">
+                                  onsubmit="return confirm(<?= View::e(json_encode($f->isDir
+                                      ? "¿Borrar la carpeta \"{$f->name}\" y TODO su contenido?"
+                                      : "¿Borrar \"{$f->name}\" del servidor?")) ?>);">
+                                <input type="hidden" name="_csrf" value="<?= $csrf ?>">
+                                <input type="hidden" name="path" value="<?= View::e($f->path) ?>">
                                 <button class="btn btn-sm btn-outline-danger" type="submit" title="Borrar">
                                     <i class="bi bi-trash3"></i>
                                 </button>
@@ -67,6 +134,9 @@ $barClass = $disk['percent'] >= 90 ? 'bg-danger' : ($disk['percent'] >= 75 ? 'bg
                         </td>
                     </tr>
                 <?php endforeach; ?>
+                <?php if ($items === []): ?>
+                    <tr><td colspan="4" class="text-center text-body-secondary py-4">Carpeta vacía</td></tr>
+                <?php endif; ?>
                 </tbody>
             </table>
         </div>

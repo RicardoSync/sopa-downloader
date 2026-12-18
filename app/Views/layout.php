@@ -8,6 +8,7 @@ $route = $_GET['r'] ?? 'downloads/index';
 $nav = [
     'downloads/index' => ['Descargas', 'bi-cloud-arrow-down'],
     'files/index'     => ['Archivos', 'bi-folder2-open'],
+    'settings/index'  => ['Ajustes', 'bi-sliders'],
     'account/index'   => ['Cuenta', 'bi-person-gear'],
 ];
 ?>
@@ -40,6 +41,10 @@ $nav = [
                 <span class="badge text-bg-secondary d-none" id="global-speed" title="Velocidad total">
                     <i class="bi bi-speedometer2"></i> <span>0 B/s</span>
                 </span>
+                <button class="btn btn-sm btn-outline-secondary d-none" id="notify-toggle" type="button"
+                        title="Activar notificaciones del navegador">
+                    <i class="bi bi-bell"></i>
+                </button>
                 <button class="btn btn-sm btn-outline-secondary" id="theme-toggle" type="button" title="Cambiar tema">
                     <i class="bi bi-circle-half"></i>
                 </button>

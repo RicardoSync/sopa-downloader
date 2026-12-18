@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Instala Sopa Downloader en el servidor:
 #   - permisos de .env y storage/
-#   - aria2 como servicio systemd (usuario www-data)
+#   - aria2 y el worker (sincronización + avisos de Telegram) como servicios systemd (usuario www-data)
 #   - alias de Apache que solo expone public/
 #
 # Uso:  sudo bash deploy/install.sh
@@ -37,8 +37,8 @@ if ! grep -qE '^ARIA2_SECRET=.+' .env; then
     echo "→ ARIA2_SECRET generado"
 fi
 
-mkdir -p storage/downloads storage/aria2
-chown "$OWNER:www-data" storage storage/downloads storage/aria2
+mkdir -p storage/downloads storage/aria2 storage/torrents
+chown "$OWNER:www-data" storage storage/downloads storage/aria2 storage/torrents
 
 echo "→ Generando configuración desde .env"
 sudo -u "$OWNER" php deploy/render.php
@@ -62,6 +62,12 @@ systemctl daemon-reload
 systemctl enable sopa-aria2
 systemctl restart sopa-aria2
 
+echo "→ Servicio sopa-worker (sincronización y avisos de Telegram)"
+install -m 644 deploy/generated/sopa-worker.service /etc/systemd/system/sopa-worker.service
+systemctl daemon-reload
+systemctl enable sopa-worker
+systemctl restart sopa-worker
+
 echo "→ Apache"
 install -m 644 deploy/generated/sopa-apache.conf /etc/apache2/conf-available/sopa.conf
 a2enconf -q sopa
@@ -73,6 +79,11 @@ if systemctl is-active --quiet sopa-aria2; then
     echo "✔ aria2 corriendo"
 else
     echo "✘ aria2 no arrancó: journalctl -u sopa-aria2 -n 50" >&2
+fi
+if systemctl is-active --quiet sopa-worker; then
+    echo "✔ worker corriendo"
+else
+    echo "✘ el worker no arrancó: journalctl -u sopa-worker -n 50" >&2
 fi
 
 echo

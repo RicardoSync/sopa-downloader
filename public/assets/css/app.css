@@ -24,3 +24,75 @@
 .dl-card[data-status="error"] .progress-bar,
 .dl-card[data-status="cancelled"] .progress-bar { background-color: var(--bs-danger); }
 .dl-card[data-status="queued"] .progress-bar { background-color: var(--bs-secondary); }
+
+/* ── Modal de agregar ─────────────────────────────── */
+#add-modal .tab-content { overflow: hidden; }
+#add-modal .tab-pane.active { display: flex; flex-direction: column; min-height: 0; }
+#add-modal .modal-body { overflow-y: auto; }
+.url-row .input-group-text { width: 2.5rem; justify-content: center; }
+.url-row .invalid-feedback { display: block; }
+.url-row input { font-size: .875rem; }
+.torrent-drop {
+    border: 2px dashed var(--bs-border-color);
+    border-radius: var(--bs-border-radius-lg);
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--bs-secondary-color);
+    cursor: pointer;
+    transition: border-color .15s, background-color .15s;
+}
+.torrent-drop:hover, .torrent-drop.dragover {
+    border-color: var(--bs-primary);
+    background-color: var(--bs-primary-bg-subtle);
+}
+
+/* ── Gráfica de tráfico de red ────────────────────── */
+/* Colores de serie validados (paleta categórica: azul / naranja), con su versión para modo oscuro */
+.net-card {
+    --net-rx: #257de0;
+    --net-tx: #f47230;
+}
+[data-bs-theme="dark"] .net-card {
+    --net-rx: #338ced;
+    --net-tx: #e76624;
+}
+.net-legend { font-variant-numeric: tabular-nums; }
+.net-legend b { font-weight: 600; }
+.net-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    vertical-align: middle;
+    margin-right: 2px;
+}
+.net-swatch-rx { background: var(--net-rx); }
+.net-swatch-tx { background: var(--net-tx); }
+.net-chart { position: relative; height: 190px; }
+.net-chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.net-chart .grid { stroke: var(--bs-border-color); stroke-width: 1; shape-rendering: crispEdges; }
+.net-chart .axis-label { fill: var(--bs-secondary-color); font-size: 11px; font-variant-numeric: tabular-nums; }
+.net-chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.net-chart .line-rx { stroke: var(--net-rx); }
+.net-chart .line-tx { stroke: var(--net-tx); }
+.net-chart .area-rx { fill: var(--net-rx); opacity: .12; }
+.net-chart .cross { stroke: var(--bs-secondary-color); stroke-width: 1; stroke-dasharray: 3 3; }
+.net-chart .dot { stroke: var(--bs-body-bg); stroke-width: 2; }
+.net-chart .dot-rx { fill: var(--net-rx); }
+.net-chart .dot-tx { fill: var(--net-tx); }
+.net-chart .empty { fill: var(--bs-secondary-color); font-size: 13px; }
+.net-tip {
+    position: absolute;
+    top: 4px;
+    pointer-events: none;
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    box-shadow: var(--bs-box-shadow-sm);
+    padding: .35rem .55rem;
+    font-size: .78rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.net-tip .net-swatch { width: 10px; }
+.disk-mini { font-variant-numeric: tabular-nums; }

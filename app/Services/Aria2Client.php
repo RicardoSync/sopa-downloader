@@ -13,6 +13,7 @@ final class Aria2Client
     private const STATUS_KEYS = [
         'gid', 'status', 'totalLength', 'completedLength', 'downloadSpeed',
         'connections', 'errorCode', 'errorMessage', 'files', 'dir',
+        'followedBy', 'bittorrent', 'seeder', 'numSeeders',
     ];
 
     private string $url;
@@ -29,6 +30,25 @@ final class Aria2Client
         // aria2 exige que todos los valores de opción sean strings
         $options = array_map('strval', $options);
         return $this->call('aria2.addUri', [[$uri], (object) $options]);
+    }
+
+    /** Agrega un .torrent (contenido binario). */
+    public function addTorrent(string $torrentBinary, array $options = []): string
+    {
+        $options = array_map('strval', $options);
+        return $this->call('aria2.addTorrent', [base64_encode($torrentBinary), [], (object) $options]);
+    }
+
+    /** Cambia opciones de una descarga en curso (ej. max-download-limit). */
+    public function changeOption(string $gid, array $options): void
+    {
+        $this->call('aria2.changeOption', [$gid, (object) array_map('strval', $options)]);
+    }
+
+    /** Id de sesión de aria2: cambia cada vez que el proceso se reinicia. */
+    public function getSessionId(): string
+    {
+        return (string) ($this->call('aria2.getSessionInfo', [])['sessionId'] ?? '');
     }
 
     public function tellStatus(string $gid): array

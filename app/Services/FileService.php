@@ -8,10 +8,13 @@ use App\DTO\FileDTO;
 use InvalidArgumentException;
 
 /**
- * Gestor de archivos sobre DOWNLOAD_DIR. Nunca toca nada fuera de esa carpeta.
+ * Gestor de archivos sobre DOWNLOAD_DIR. Trabaja con rutas relativas ("isos/ubuntu.iso")
+ * y nunca toca nada fuera de esa carpeta.
  */
 final class FileService
 {
+    private const MAX_DEPTH = 6;
+
     private string $dir;
 
     public function __construct(?string $dir = null)
@@ -29,62 +32,169 @@ final class FileService
         return $this->dir;
     }
 
+    /** Carpeta absoluta para una subcarpeta relativa (no tiene que existir todavía). */
+    public function absolute(string $relative): string
+    {
+        $relative = self::sanitizePath($relative);
+        return $relative === '' ? $this->dir : $this->dir . '/' . $relative;
+    }
+
+    /** Ruta relativa a DOWNLOAD_DIR de una ruta absoluta interna. */
+    public function relative(string $absolute): string
+    {
+        return ltrim(substr($absolute, strlen($this->dir)), '/');
+    }
+
     /**
-     * Archivos terminados (se ocultan los .aria2 y los que aún tienen su .aria2 = incompletos).
+     * Contenido de una carpeta: subcarpetas primero, luego archivos terminados.
+     * Se ocultan los .aria2 y lo que aún tiene su .aria2 (descargas incompletas).
      * @return FileDTO[]
      */
-    public function list(): array
+    public function list(string $relative = ''): array
     {
-        $files = [];
-        foreach (new \DirectoryIterator($this->dir) as $f) {
-            if (!$f->isFile() || $f->isDot()) {
+        $base = $this->resolveDir($relative);
+        $dirs = $files = [];
+        foreach (new \DirectoryIterator($base) as $f) {
+            if ($f->isDot() || $f->isLink()) {
                 continue;
             }
             $name = $f->getFilename();
-            if (str_ends_with($name, '.aria2') || is_file($f->getPathname() . '.aria2')) {
+            if (str_starts_with($name, '.') || str_ends_with($name, '.aria2') || file_exists($f->getPathname() . '.aria2')) {
                 continue;
             }
-            $files[] = new FileDTO($name, $f->getSize(), $f->getMTime());
+            $rel = $this->relative($f->getPathname());
+            if ($f->isDir()) {
+                $count = max(0, count(scandir($f->getPathname()) ?: []) - 2);
+                $dirs[] = new FileDTO($name, $rel, 0, $f->getMTime(), true, $count);
+            } elseif ($f->isFile()) {
+                $files[] = new FileDTO($name, $rel, $f->getSize(), $f->getMTime());
+            }
         }
+        usort($dirs, fn(FileDTO $a, FileDTO $b) => strnatcasecmp($a->name, $b->name));
         usort($files, fn(FileDTO $a, FileDTO $b) => $b->modifiedAt <=> $a->modifiedAt);
-        return $files;
+        return [...$dirs, ...$files];
     }
 
-    /** Devuelve la ruta absoluta de un archivo terminado, validando que esté dentro de la carpeta. */
-    public function resolve(string $name): string
+    /** @return string[] todas las subcarpetas (relativas), para sugerirlas al agregar descargas */
+    public function allFolders(): array
     {
-        $name = basename($name);
-        if ($name === '' || $name === '.' || $name === '..' || str_ends_with($name, '.aria2')) {
+        $out = [];
+        $it = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($this->dir, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST
+        );
+        $it->setMaxDepth(self::MAX_DEPTH - 1);
+        foreach ($it as $f) {
+            if ($f->isDir() && !$f->isLink() && !file_exists($f->getPathname() . '.aria2')
+                && !str_starts_with($f->getFilename(), '.')) {
+                $out[] = $this->relative($f->getPathname());
+            }
+            if (count($out) >= 200) {
+                break;
+            }
+        }
+        sort($out, SORT_NATURAL | SORT_FLAG_CASE);
+        return $out;
+    }
+
+    /** Carpeta existente dentro de DOWNLOAD_DIR ('' = raíz). */
+    public function resolveDir(string $relative): string
+    {
+        $relative = self::sanitizePath($relative);
+        if ($relative === '') {
+            return $this->dir;
+        }
+        $real = realpath($this->dir . '/' . $relative);
+        if ($real === false || !is_dir($real) || !$this->isInside($real)) {
+            throw new InvalidArgumentException('La carpeta no existe');
+        }
+        return $real;
+    }
+
+    /** Archivo terminado dentro de DOWNLOAD_DIR. */
+    public function resolve(string $relative): string
+    {
+        $relative = self::sanitizePath($relative);
+        if ($relative === '' || str_ends_with($relative, '.aria2')) {
             throw new InvalidArgumentException('Nombre de archivo inválido');
         }
-        $path = $this->dir . DIRECTORY_SEPARATOR . $name;
-        $real = realpath($path);
+        $real = realpath($this->dir . '/' . $relative);
         if ($real === false || !is_file($real) || !$this->isInside($real)) {
             throw new InvalidArgumentException('El archivo no existe');
         }
-        if (is_file($real . '.aria2')) {
+        if (file_exists($real . '.aria2')) {
             throw new InvalidArgumentException('El archivo aún se está descargando');
         }
         return $real;
     }
 
-    public function delete(string $name): void
+    /** Borra un archivo o una carpeta completa (si no contiene descargas en curso). */
+    public function delete(string $relative): void
     {
-        $path = $this->resolve($name);
-        if (!@unlink($path)) {
-            throw new \RuntimeException('No se pudo borrar el archivo (¿permisos?)');
+        $relative = self::sanitizePath($relative);
+        if ($relative === '') {
+            throw new InvalidArgumentException('No se puede borrar la carpeta raíz');
+        }
+        $real = realpath($this->dir . '/' . $relative);
+        if ($real === false || !$this->isInside($real)) {
+            throw new InvalidArgumentException('No existe');
+        }
+        if (is_dir($real) && !is_link($real)) {
+            if ($this->containsActive($real)) {
+                throw new InvalidArgumentException('La carpeta tiene descargas en curso');
+            }
+            $this->removeTree($real);
+            return;
+        }
+        $this->resolve($relative); // valida que no esté descargándose
+        if (!@unlink($real)) {
+            throw new \RuntimeException('No se pudo borrar (¿permisos?)');
         }
     }
 
-    /** Borra un archivo parcial y su archivo de control .aria2 (usado al cancelar). */
+    public function mkdir(string $parent, string $name): string
+    {
+        $base = $this->resolveDir($parent);
+        $name = self::sanitizeName($name);
+        if ($name === '') {
+            throw new InvalidArgumentException('Nombre de carpeta inválido');
+        }
+        $rel = ltrim($this->relative($base) . '/' . $name, '/');
+        if (substr_count($rel, '/') >= self::MAX_DEPTH) {
+            throw new InvalidArgumentException('Demasiados niveles de carpetas');
+        }
+        $path = $base . '/' . $name;
+        if (file_exists($path)) {
+            throw new InvalidArgumentException('Ya existe un archivo o carpeta con ese nombre');
+        }
+        if (!@mkdir($path, 02775)) {
+            throw new \RuntimeException('No se pudo crear la carpeta (¿permisos?)');
+        }
+        return $rel;
+    }
+
+    /** SHA-256 de un archivo terminado (puede tardar en archivos grandes). */
+    public function sha256(string $relative): string
+    {
+        $path = $this->resolve($relative);
+        set_time_limit(0);
+        return hash_file('sha256', $path);
+    }
+
+    /** Borra un archivo/carpeta parcial y su archivo de control .aria2 (al cancelar o por error). */
     public function deletePartial(?string $path): void
     {
         if (!$path) {
             return;
         }
-        foreach ([$path, $path . '.aria2'] as $p) {
+        foreach ([$path . '.aria2', $path] as $p) {
             $real = realpath($p);
-            if ($real !== false && is_file($real) && $this->isInside($real)) {
+            if ($real === false || !$this->isInside($real)) {
+                continue;
+            }
+            if (is_dir($real) && !is_link($real)) {
+                $this->removeTree($real);
+            } elseif (is_file($real)) {
                 @unlink($real);
             }
         }
@@ -109,7 +219,7 @@ final class FileService
         ];
     }
 
-    /** Limpia un nombre de archivo propuesto por el usuario. */
+    /** Limpia un nombre de archivo/carpeta propuesto por el usuario. */
     public static function sanitizeName(string $name): string
     {
         $name = basename(str_replace('\\', '/', trim($name)));
@@ -118,6 +228,48 @@ final class FileService
         if (str_ends_with($name, '.aria2')) {
             $name .= '_';
         }
-        return mb_substr($name, 0, 200);
+        return trim(mb_substr($name, 0, 200));
+    }
+
+    /** Limpia una ruta relativa: "a/../b//c" → "a/b/c" (sin .., sin segmentos vacíos ni ocultos). */
+    public static function sanitizePath(string $path): string
+    {
+        $parts = [];
+        foreach (explode('/', str_replace('\\', '/', $path)) as $seg) {
+            $seg = self::sanitizeName($seg);
+            if ($seg !== '' && $seg !== '.' && $seg !== '..') {
+                $parts[] = $seg;
+            }
+        }
+        if (count($parts) > self::MAX_DEPTH + 1) {
+            throw new InvalidArgumentException('Demasiados niveles de carpetas');
+        }
+        return implode('/', $parts);
+    }
+
+    private function containsActive(string $dir): bool
+    {
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS));
+        foreach ($it as $f) {
+            if (str_ends_with($f->getFilename(), '.aria2')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function removeTree(string $dir): void
+    {
+        if ($dir === $this->dir || !$this->isInside($dir)) {
+            return;
+        }
+        $it = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($it as $f) {
+            $f->isDir() && !$f->isLink() ? @rmdir($f->getPathname()) : @unlink($f->getPathname());
+        }
+        @rmdir($dir);
     }
 }

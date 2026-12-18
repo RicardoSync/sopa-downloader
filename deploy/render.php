@@ -4,7 +4,8 @@ declare(strict_types=1);
 /**
  * Genera los archivos de configuración del servidor a partir del .env:
  *   storage/aria2/aria2.conf        configuración de aria2
- *   deploy/generated/sopa-aria2.service   unidad systemd
+ *   deploy/generated/sopa-aria2.service   unidad systemd de aria2
+ *   deploy/generated/sopa-worker.service  unidad systemd del worker (sincroniza y avisa por Telegram)
  *   deploy/generated/sopa-apache.conf     alias de Apache
  *
  * Uso: php deploy/render.php   (install.sh lo llama solo)
@@ -63,6 +64,21 @@ connect-timeout=30
 check-certificate=true
 max-download-result=500
 
+# ── BitTorrent / magnet ──
+follow-torrent=mem
+follow-metalink=mem
+bt-save-metadata=false
+listen-port=6881-6889
+dht-listen-port=6881-6889
+enable-dht=true
+enable-dht6=false
+dht-file-path={$aria2Dir}/dht.dat
+bt-enable-lpd=false
+enable-peer-exchange=true
+bt-max-peers=60
+seed-time=0
+bt-remove-unselected-file=true
+
 # ── Sesión: las descargas sobreviven a reinicios ──
 input-file={$aria2Dir}/session.txt
 save-session={$aria2Dir}/session.txt
@@ -102,6 +118,34 @@ WantedBy=multi-user.target
 
 UNIT;
 
+$php = PHP_BINARY ?: '/usr/bin/php';
+$worker = <<<UNIT
+[Unit]
+Description=Worker de Sopa Downloader (sincroniza aria2 y envía avisos de Telegram)
+After=network-online.target mysql.service sopa-aria2.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+UMask=0002
+WorkingDirectory={$base}
+ExecStart={$php} {$base}/bin/worker.php
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths={$base}/storage {$downloads}
+
+[Install]
+WantedBy=multi-user.target
+
+UNIT;
+
 $apache = <<<APACHE
 # Generado por deploy/render.php — Sopa Downloader
 # Solo la carpeta public/ queda expuesta en /sopa; .env, app/ y storage/ son inaccesibles.
@@ -123,8 +167,10 @@ APACHE;
 file_put_contents("{$aria2Dir}/aria2.conf", $aria2Conf);
 chmod("{$aria2Dir}/aria2.conf", 0640);
 file_put_contents("{$outDir}/sopa-aria2.service", $service);
+file_put_contents("{$outDir}/sopa-worker.service", $worker);
 file_put_contents("{$outDir}/sopa-apache.conf", $apache);
 
 echo "✔ {$aria2Dir}/aria2.conf\n";
 echo "✔ {$outDir}/sopa-aria2.service\n";
+echo "✔ {$outDir}/sopa-worker.service\n";
 echo "✔ {$outDir}/sopa-apache.conf\n";

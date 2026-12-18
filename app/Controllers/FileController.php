@@ -13,9 +13,19 @@ final class FileController extends Controller
     {
         $this->requireAuth();
         $files = new FileService();
+        $path = FileService::sanitizePath((string) ($_GET['path'] ?? ''));
+
+        try {
+            $items = $files->list($path);
+        } catch (InvalidArgumentException $e) {
+            $this->flash('warning', $e->getMessage());
+            $this->redirect('files/index');
+        }
+
         $this->view('files/index', [
             'title' => 'Archivos',
-            'files' => $files->list(),
+            'items' => $items,
+            'path'  => $path,
             'disk'  => $files->diskInfo(),
             'dir'   => $files->directory(),
         ]);
@@ -28,7 +38,7 @@ final class FileController extends Controller
         session_write_close();
 
         try {
-            $path = (new FileService())->resolve((string) ($_GET['name'] ?? ''));
+            $path = (new FileService())->resolve((string) ($_GET['path'] ?? $_GET['name'] ?? ''));
         } catch (InvalidArgumentException $e) {
             http_response_code(404);
             exit($e->getMessage());
@@ -83,17 +93,54 @@ final class FileController extends Controller
         exit;
     }
 
+    /** POST: borra un archivo o una carpeta completa. */
     public function delete(): void
     {
         $this->requireAuth();
         $this->requirePost();
-        $name = (string) ($_POST['name'] ?? '');
+        $rel = (string) ($_POST['path'] ?? '');
         try {
-            (new FileService())->delete($name);
-            $this->flash('success', 'Archivo borrado: ' . basename($name));
+            (new FileService())->delete($rel);
+            $this->flash('success', 'Borrado: ' . basename($rel));
         } catch (\Throwable $e) {
             $this->flash('danger', $e->getMessage());
         }
-        $this->redirect('files/index');
+        $this->redirect('files/index', ['path' => $this->parentOf($rel)]);
+    }
+
+    /** POST: crea una carpeta dentro de la carpeta actual. */
+    public function mkdir(): void
+    {
+        $this->requireAuth();
+        $this->requirePost();
+        $parent = (string) ($_POST['parent'] ?? '');
+        try {
+            $rel = (new FileService())->mkdir($parent, (string) ($_POST['name'] ?? ''));
+            $this->flash('success', 'Carpeta creada: ' . $rel);
+        } catch (\Throwable $e) {
+            $this->flash('danger', $e->getMessage());
+        }
+        $this->redirect('files/index', ['path' => FileService::sanitizePath($parent)]);
+    }
+
+    /** POST JSON {path}: calcula el SHA-256 de un archivo. */
+    public function hash(): void
+    {
+        $this->requireAuth();
+        $this->requirePost();
+        session_write_close();
+        try {
+            $hash = (new FileService())->sha256((string) ($this->input()['path'] ?? ''));
+            $this->json(['ok' => true, 'sha256' => $hash]);
+        } catch (InvalidArgumentException $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 422);
+        }
+    }
+
+    private function parentOf(string $rel): string
+    {
+        $rel = FileService::sanitizePath($rel);
+        $parent = dirname($rel);
+        return $parent === '.' ? '' : $parent;
     }
 }
