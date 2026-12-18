@@ -1,0 +1,15 @@
+# Configuración con credenciales: nunca se sube
+.env
+
+# Datos en tiempo de ejecución
+storage/downloads/*
+!storage/downloads/.gitkeep
+storage/aria2/*
+!storage/aria2/.gitkeep
+deploy/generated/
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+*.swp

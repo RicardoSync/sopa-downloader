@@ -1,0 +1,26 @@
+.dl-card .progress {
+    height: 10px;
+}
+
+.dl-name {
+    word-break: break-all;
+}
+
+.dl-url {
+    font-size: .75rem;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dl-meta {
+    font-size: .8rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.dl-card[data-status="done"] .progress-bar { background-color: var(--bs-success); }
+.dl-card[data-status="paused"] .progress-bar { background-color: var(--bs-warning); }
+.dl-card[data-status="error"] .progress-bar,
+.dl-card[data-status="cancelled"] .progress-bar { background-color: var(--bs-danger); }
+.dl-card[data-status="queued"] .progress-bar { background-color: var(--bs-secondary); }
