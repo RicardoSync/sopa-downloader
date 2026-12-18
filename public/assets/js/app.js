@@ -192,7 +192,7 @@
         queued:    ['En cola', 'secondary'],
         active:    ['Descargando', 'primary'],
         paused:    ['Pausada', 'warning'],
-        done:      ['Completada', 'success'],
+        done:      ['Completada', 'done'],
         error:     ['Error', 'danger'],
         cancelled: ['Cancelada', 'danger'],
     };
@@ -340,7 +340,7 @@
                 empty.className = 'text-center text-body-secondary py-5';
                 list.appendChild(empty);
             }
-            empty.innerHTML = '<i class="bi bi-cloud-arrow-down display-6 d-block mb-2"></i>No hay descargas. Presiona <b>Agregar</b> o pega un enlace aquí (Ctrl+V).';
+            empty.innerHTML = `<img class="empty-symbol" src="${window.SOPA.base}/assets/brand/sopa-symbol-color.svg" alt="">No hay descargas. Presiona <b>Agregar</b> o pega un enlace aquí (Ctrl+V).`;
         } else if (empty) {
             empty.remove();
         }
@@ -449,7 +449,10 @@
                 out += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}"/>`
                     + `<text class="axis-label" x="${m.l - 8}" y="${yy + 4}" text-anchor="end">${+(step * i / uDiv).toFixed(2)} ${uName}</text>`;
             }
-            for (const [sec, label] of [[120, 'hace 2 min'], [90, '90 s'], [60, '60 s'], [30, '30 s'], [0, 'ahora']]) {
+            // En pantallas angostas solo se dejan los extremos y la mitad para que no se encimen
+            const ticks = pw < 420 ? [[120, 'hace 2 min'], [60, '60 s'], [0, 'ahora']]
+                : [[120, 'hace 2 min'], [90, '90 s'], [60, '60 s'], [30, '30 s'], [0, 'ahora']];
+            for (const [sec, label] of ticks) {
                 const anchor = sec === 120 ? 'start' : sec === 0 ? 'end' : 'middle';
                 out += `<text class="axis-label" x="${m.l + pw * (1 - sec / WINDOW)}" y="${H - 5}" text-anchor="${anchor}">${label}</text>`;
             }
@@ -484,7 +487,9 @@
 
             $('net-rx-now').textContent = last ? fmtBps(last.rx) : '—';
             $('net-tx-now').textContent = last ? fmtBps(last.tx) : '—';
-            $('net-peak').textContent = last ? `↓ ${fmtBps(peakRx)} · ↑ ${fmtBps(peakTx)}` : '—';
+            $('net-peak').innerHTML = last
+                ? `<i class="bi bi-arrow-down"></i>${fmtBps(peakRx)} · <i class="bi bi-arrow-up"></i>${fmtBps(peakTx)}`
+                : '—';
         }
 
         svg.addEventListener('pointermove', (e) => { hoverX = e.clientX - svg.getBoundingClientRect().left; draw(); });

@@ -15,7 +15,7 @@ foreach ($path === '' ? [] : explode('/', $path) as $seg) {
 }
 $parent = $path === '' ? null : (dirname($path) === '.' ? '' : dirname($path));
 ?>
-<div class="card shadow-sm mb-4">
+<div class="card mb-4">
     <div class="card-body">
         <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
             <div><i class="bi bi-hdd"></i> <code class="small"><?= View::e($dir) ?></code></div>
@@ -34,7 +34,7 @@ $parent = $path === '' ? null : (dirname($path) === '.' ? '' : dirname($path));
     </div>
 </div>
 
-<div class="card shadow-sm">
+<div class="card">
     <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
         <nav aria-label="Ruta">
             <ol class="breadcrumb mb-0">
@@ -69,7 +69,7 @@ $parent = $path === '' ? null : (dirname($path) === '.' ? '' : dirname($path));
 
     <?php if ($items === [] && $parent === null): ?>
         <div class="card-body text-center text-body-secondary py-5">
-            <i class="bi bi-inbox display-6 d-block mb-2"></i> Todavía no hay archivos terminados.
+            <img class="empty-symbol" src="<?= View::basePath() ?>/assets/brand/sopa-symbol-color.svg" alt=""> Todavía no hay archivos terminados.
         </div>
     <?php else: ?>
         <div class="table-responsive">
@@ -97,7 +97,7 @@ $parent = $path === '' ? null : (dirname($path) === '.' ? '' : dirname($path));
                         <td class="text-break">
                             <?php if ($f->isDir): ?>
                                 <a class="text-decoration-none fw-semibold" href="<?= View::url('files/index', ['path' => $f->path]) ?>">
-                                    <i class="bi bi-folder-fill text-warning"></i> <?= View::e($f->name) ?>
+                                    <i class="bi bi-folder-fill text-brand"></i> <?= View::e($f->name) ?>
                                 </a>
                             <?php else: ?>
                                 <i class="bi bi-file-earmark text-body-secondary"></i> <?= View::e($f->name) ?>

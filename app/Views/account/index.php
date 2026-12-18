@@ -5,7 +5,7 @@ use App\Core\View;
 ?>
 <div class="row justify-content-center">
     <div class="col-md-6 col-lg-5">
-        <div class="card shadow-sm">
+        <div class="card">
             <div class="card-header fw-semibold">
                 <i class="bi bi-key"></i> Cambiar contraseña de <?= View::e(Auth::username()) ?>
             </div>

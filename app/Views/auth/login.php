@@ -6,10 +6,11 @@ use App\Config\Env;
 <div class="row justify-content-center">
     <div class="col-sm-8 col-md-5 col-lg-4">
         <div class="text-center mb-4">
-            <i class="bi bi-lightning-charge-fill text-warning display-4"></i>
-            <h1 class="h4 mt-2"><?= View::e(Env::get('APP_NAME', 'Sopa Downloader')) ?></h1>
+            <h1 class="m-0"><?php $logo = 'stacked'; $logoClass = 'login-logo'; require __DIR__ . '/../partials/logo.php'; ?>
+                <span class="visually-hidden"><?= View::e(Env::get('APP_NAME', 'Sopa Downloader')) ?></span></h1>
+            <p class="text-body-secondary small mt-2 mb-0">Gestor de descargas</p>
         </div>
-        <div class="card shadow-sm">
+        <div class="card">
             <div class="card-body p-4">
                 <?php if ($error): ?>
                     <div class="alert alert-danger py-2"><?= View::e($error) ?></div>

@@ -4,10 +4,18 @@ use App\Core\View;
 use App\Services\SettingsService as S;
 
 $verbs = ['added' => 'se agrega', 'done' => 'termina', 'error' => 'falla', 'cancelled' => 'se cancela', 'retry' => 'se reinicia'];
+// Íconos de Bootstrap para cada evento (en la interfaz no se usan emojis)
+$eventIcons = [
+    'added'     => 'bi-plus-circle text-body-secondary',
+    'done'      => 'bi-check-circle-fill text-success',
+    'error'     => 'bi-x-circle-fill text-danger',
+    'cancelled' => 'bi-slash-circle text-body-secondary',
+    'retry'     => 'bi-arrow-clockwise text-body-secondary',
+];
 ?>
 <div class="row g-4">
     <div class="col-lg-6">
-        <form class="card shadow-sm" method="post" action="<?= View::url('settings/save') ?>">
+        <form class="card" method="post" action="<?= View::url('settings/save') ?>">
             <input type="hidden" name="_csrf" value="<?= View::e(Csrf::token()) ?>">
             <div class="card-header fw-semibold"><i class="bi bi-sliders"></i> Ajustes de descarga</div>
             <div class="card-body">
@@ -48,7 +56,7 @@ $verbs = ['added' => 'se agrega', 'done' => 'termina', 'error' => 'falla', 'canc
     </div>
     <!-- Telegram -->
     <div class="col-lg-6">
-        <form class="card shadow-sm" method="post" action="<?= View::url('settings/telegram') ?>" id="tg-form" autocomplete="off">
+        <form class="card" method="post" action="<?= View::url('settings/telegram') ?>" id="tg-form" autocomplete="off">
             <input type="hidden" name="_csrf" value="<?= View::e(Csrf::token()) ?>">
             <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-telegram"></i> Avisos por Telegram</span>
@@ -88,11 +96,11 @@ $verbs = ['added' => 'se agrega', 'done' => 'termina', 'error' => 'falla', 'canc
 
                 <div class="mb-2">
                     <span class="form-label d-block">Avisar cuando una descarga…</span>
-                    <?php foreach ($events as $key => [$emoji, $label]): ?>
+                    <?php foreach ($events as $key => [, $label]): ?>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="checkbox" name="tg_events[]" value="<?= $key ?>" id="ev-<?= $key ?>"
                                 <?= in_array($key, $telegram['events'], true) ? 'checked' : '' ?>>
-                            <label class="form-check-label" for="ev-<?= $key ?>"><?= $emoji ?> <?= View::e($verbs[$key] ?? $label) ?></label>
+                            <label class="form-check-label" for="ev-<?= $key ?>"><i class="bi <?= $eventIcons[$key] ?? 'bi-bell' ?>"></i> <?= View::e($verbs[$key] ?? $label) ?></label>
                         </div>
                     <?php endforeach; ?>
                 </div>

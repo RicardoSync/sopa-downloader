@@ -19,10 +19,10 @@ $nav = [
     <meta name="csrf-token" content="<?= View::e(Csrf::token()) ?>">
 </head>
 <body class="bg-body-tertiary">
-<nav class="navbar navbar-expand-md bg-body border-bottom sticky-top">
+<nav class="navbar navbar-expand-md sopa-nav sticky-top" data-bs-theme="dark">
     <div class="container">
-        <a class="navbar-brand fw-semibold" href="<?= View::url('downloads/index') ?>">
-            <i class="bi bi-lightning-charge-fill text-warning"></i> <?= View::e(Env::get('APP_NAME', 'Sopa Downloader')) ?>
+        <a class="navbar-brand" href="<?= View::url('downloads/index') ?>" title="<?= View::e(Env::get('APP_NAME', 'Sopa Downloader')) ?>">
+            <?php $logo = 'horizontal'; require __DIR__ . '/partials/logo.php'; ?>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
             <span class="navbar-toggler-icon"></span>
@@ -41,16 +41,16 @@ $nav = [
                 <span class="badge text-bg-secondary d-none" id="global-speed" title="Velocidad total">
                     <i class="bi bi-speedometer2"></i> <span>0 B/s</span>
                 </span>
-                <button class="btn btn-sm btn-outline-secondary d-none" id="notify-toggle" type="button"
+                <button class="btn btn-sm btn-outline-light d-none" id="notify-toggle" type="button"
                         title="Activar notificaciones del navegador">
                     <i class="bi bi-bell"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-secondary" id="theme-toggle" type="button" title="Cambiar tema">
+                <button class="btn btn-sm btn-outline-light" id="theme-toggle" type="button" title="Cambiar tema">
                     <i class="bi bi-circle-half"></i>
                 </button>
                 <form method="post" action="<?= View::url('auth/logout') ?>" class="m-0">
                     <input type="hidden" name="_csrf" value="<?= View::e(Csrf::token()) ?>">
-                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Salir">
+                    <button class="btn btn-sm btn-outline-light" type="submit" title="Salir">
                         <i class="bi bi-box-arrow-right"></i> <?= View::e(Auth::username()) ?>
                     </button>
                 </form>

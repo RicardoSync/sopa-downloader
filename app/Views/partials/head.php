@@ -15,3 +15,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
       integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
 <link rel="stylesheet" href="<?= View::asset('css/app.css') ?>">
+<?php $brand = View::basePath() . '/assets/brand'; ?>
+<link rel="icon" href="<?= $brand ?>/favicon.ico" sizes="48x48">
+<link rel="icon" href="<?= $brand ?>/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="<?= $brand ?>/apple-touch-icon.png">
+<link rel="manifest" href="<?= $brand ?>/site.webmanifest">
+<meta name="theme-color" content="#1F9E6E">

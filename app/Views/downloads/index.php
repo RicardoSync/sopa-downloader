@@ -12,7 +12,7 @@ use App\Core\View;
 </datalist>
 
 <!-- Tráfico de red -->
-<div class="card shadow-sm mb-4 net-card">
+<div class="card mb-4 net-card">
     <div class="card-body pb-2">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <div class="d-flex align-items-center gap-2">
@@ -36,7 +36,7 @@ use App\Core\View;
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div class="d-flex align-items-center gap-2">
         <h2 class="h5 m-0">Descargas</h2>
-        <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#add-modal">
+        <button class="btn btn-elote btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#add-modal">
             <i class="bi bi-plus-lg"></i> Agregar
         </button>
         <button class="btn btn-sm btn-outline-secondary" id="clear-finished" type="button">
@@ -135,7 +135,7 @@ use App\Core\View;
                     </div>
                     <div class="modal-footer">
                         <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cerrar</button>
-                        <button class="btn btn-primary" type="submit" id="add-submit">
+                        <button class="btn btn-elote" type="submit" id="add-submit">
                             <i class="bi bi-download"></i> Descargar <span id="url-count"></span>
                         </button>
                     </div>
@@ -163,7 +163,7 @@ use App\Core\View;
                     </div>
                     <div class="modal-footer">
                         <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cerrar</button>
-                        <button class="btn btn-primary" type="submit"><i class="bi bi-upload"></i> Subir y descargar</button>
+                        <button class="btn btn-elote" type="submit"><i class="bi bi-upload"></i> Subir y descargar</button>
                     </div>
                 </form>
             </div>

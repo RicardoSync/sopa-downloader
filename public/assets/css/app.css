@@ -1,3 +1,332 @@
+/* ══════════════════════════════════════════════════════════════
+   Tema de marca Sopa (ver marca/README.md y la hoja de marca)
+   Verde pozole #1F9E6E · Amarillo elote #F4C430 · Tinta #0F2A22 · Papel #F1F7F2
+   Reglas de contraste: el amarillo nunca es texto sobre fondo claro; en claro el
+   texto va en Tinta y en oscuro en blanco. El verde de marca (3.4:1 con blanco)
+   se usa en superficies (logo, barras, gráfica); botones y enlaces usan su tono
+   oscuro #157F57 (5:1) para que el texto se lea.
+   ══════════════════════════════════════════════════════════════ */
+@font-face {
+    font-family: "Ubuntu";
+    src: url("../fonts/Ubuntu-var.ttf") format("truetype");
+    font-weight: 300 700;
+    font-stretch: 75% 100%;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --sopa-verde: #1F9E6E;
+    --sopa-verde-700: #157F57;
+    --sopa-verde-800: #11694A;
+    --sopa-verde-900: #0E5A3F;
+    --sopa-elote: #F4C430;
+    --sopa-elote-600: #E0B020;
+    --sopa-ocre: #8A6500;       /* el "amarillo" que sí se puede leer sobre claro */
+    --sopa-tinta: #0F2A22;
+    --sopa-papel: #F1F7F2;
+    --sopa-gris-700: #33433C;
+    --sopa-gris-600: #5B6B64;
+    --sopa-gris-300: #C9D6CF;
+    --sopa-gris-200: #D5DED9;
+    --sopa-gris-150: #E2E8E4;
+    --sopa-gris-100: #E3ECE7;
+    --sopa-rojo: #C0392B;
+}
+
+:root, [data-bs-theme="light"] {
+    --bs-body-font-family: "Ubuntu", "DejaVu Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bs-font-monospace: "Ubuntu Mono", "Ubuntu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    --bs-body-color: var(--sopa-tinta);
+    --bs-body-color-rgb: 15, 42, 34;
+    --bs-body-bg: #FFFFFF;
+    --bs-emphasis-color: var(--sopa-tinta);
+    --bs-secondary-color: var(--sopa-gris-600);
+    --bs-secondary-color-rgb: 91, 107, 100;
+    --bs-secondary-bg: var(--sopa-gris-100);
+    --bs-tertiary-bg: var(--sopa-papel);
+    --bs-tertiary-bg-rgb: 241, 247, 242;
+    --bs-border-color: var(--sopa-gris-200);
+    --bs-border-color-translucent: rgba(15, 42, 34, .12);
+    --bs-heading-color: var(--sopa-tinta);
+    --bs-code-color: var(--sopa-verde-900);
+
+    --bs-primary: var(--sopa-verde-700);
+    --bs-primary-rgb: 21, 127, 87;
+    --bs-success: var(--sopa-verde-700);
+    --bs-success-rgb: 21, 127, 87;
+    --bs-warning: var(--sopa-elote);
+    --bs-warning-rgb: 244, 196, 48;
+    --bs-danger: var(--sopa-rojo);
+    --bs-danger-rgb: 192, 57, 43;
+    --bs-info: #2C8FB0;
+    --bs-info-rgb: 44, 143, 176;
+    --bs-secondary: var(--sopa-gris-600);
+    --bs-secondary-rgb: 91, 107, 100;
+
+    --bs-primary-text-emphasis: var(--sopa-verde-900);
+    --bs-primary-bg-subtle: #E3F3EC;
+    --bs-primary-border-subtle: #B5DECB;
+    --bs-success-text-emphasis: var(--sopa-verde-900);
+    --bs-success-bg-subtle: #E3F3EC;
+    --bs-success-border-subtle: #B5DECB;
+    --bs-warning-text-emphasis: #5E4500;
+    --bs-warning-bg-subtle: #FDF4D6;
+    --bs-warning-border-subtle: #F2DC92;
+    --bs-danger-text-emphasis: #7A231A;
+    --bs-danger-bg-subtle: #F9E3E0;
+    --bs-danger-border-subtle: #EDB9B3;
+    --bs-info-text-emphasis: #17516A;
+    --bs-info-bg-subtle: #E1F1F7;
+    --bs-info-border-subtle: #B3DAE8;
+
+    --bs-link-color: var(--sopa-verde-700);
+    --bs-link-color-rgb: 21, 127, 87;
+    --bs-link-hover-color: var(--sopa-verde-900);
+    --bs-link-hover-color-rgb: 14, 90, 63;
+    --bs-focus-ring-color: rgba(31, 158, 110, .3);
+    --bs-border-radius: .5rem;
+    --bs-border-radius-lg: .875rem;
+    --bs-border-radius-xl: 1rem;
+
+    --sopa-nav-bg: var(--sopa-tinta);
+    --sopa-track: var(--sopa-gris-150);
+    --sopa-btn-quiet-color: var(--sopa-gris-700);
+    --sopa-btn-quiet-border: var(--sopa-gris-300);
+    --sopa-btn-quiet-hover: var(--sopa-gris-100);
+}
+
+[data-bs-theme="dark"] {
+    color-scheme: dark;
+    --bs-body-color: #E3ECE7;
+    --bs-body-color-rgb: 227, 236, 231;
+    --bs-body-bg: var(--sopa-tinta);
+    --bs-body-bg-rgb: 15, 42, 34;
+    --bs-emphasis-color: #FFFFFF;
+    --bs-secondary-color: #9DB2A8;
+    --bs-secondary-color-rgb: 157, 178, 168;
+    --bs-secondary-bg: #173B30;
+    --bs-tertiary-bg: #0A1E18;
+    --bs-tertiary-bg-rgb: 10, 30, 24;
+    --bs-border-color: #24493D;
+    --bs-border-color-translucent: rgba(227, 236, 231, .12);
+    --bs-heading-color: #FFFFFF;
+    --bs-code-color: #7FD8B4;
+
+    --bs-primary: var(--sopa-verde-700);
+    --bs-primary-rgb: 21, 127, 87;
+    --bs-success: var(--sopa-verde-700);
+    --bs-success-rgb: 21, 127, 87;
+    --bs-secondary: var(--sopa-gris-600);
+    --bs-secondary-rgb: 91, 107, 100;
+
+    --bs-primary-text-emphasis: #7FD8B4;
+    --bs-primary-bg-subtle: #0F3D2D;
+    --bs-primary-border-subtle: #1B5E45;
+    --bs-success-text-emphasis: #7FD8B4;
+    --bs-success-bg-subtle: #0F3D2D;
+    --bs-success-border-subtle: #1B5E45;
+    --bs-warning-text-emphasis: #F7D66B;
+    --bs-warning-bg-subtle: #3A3210;
+    --bs-warning-border-subtle: #6B5714;
+    --bs-danger-text-emphasis: #F0A79F;
+    --bs-danger-bg-subtle: #3D1A17;
+    --bs-danger-border-subtle: #6E2C25;
+    --bs-info-text-emphasis: #8FCCE2;
+    --bs-info-bg-subtle: #0F2F3A;
+    --bs-info-border-subtle: #1D5266;
+
+    --bs-link-color: #2BB984;
+    --bs-link-color-rgb: 43, 185, 132;
+    --bs-link-hover-color: #5CCDA2;
+    --bs-link-hover-color-rgb: 92, 205, 162;
+
+    --sopa-nav-bg: #0A1E18;
+    --sopa-track: #1E4437;
+    --sopa-btn-quiet-color: #C9D6CF;
+    --sopa-btn-quiet-border: #2E5747;
+    --sopa-btn-quiet-hover: #173B30;
+}
+
+body { font-feature-settings: "tnum" 0; }
+h1, h2, h3, h4, h5, h6, .card-header.fw-semibold, .modal-title { font-weight: 500; letter-spacing: -.01em; }
+
+/* ── Barra superior: tinta, como el panel del mockup ─── */
+.sopa-nav {
+    background: var(--sopa-nav-bg);
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
+    --bs-navbar-color: rgba(227, 236, 231, .78);
+    --bs-navbar-hover-color: #FFFFFF;
+    --bs-navbar-active-color: #FFFFFF;
+    --bs-navbar-padding-y: .55rem;
+}
+.sopa-nav .navbar-brand { padding: 0; margin-right: 1.75rem; color: #FFFFFF; line-height: 1; }
+/* Logo horizontal: mínimo 96 px de ancho (regla de marca) → 34 px de alto ≈ 99 px */
+.sopa-nav .sopa-logo { height: 34px; width: auto; display: block; }
+.sopa-nav .nav-link { position: relative; border-radius: .5rem; }
+.sopa-nav .nav-link.active::after {
+    content: "";
+    position: absolute;
+    left: .5rem;
+    right: .5rem;
+    bottom: -.55rem;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--sopa-elote);
+}
+@media (max-width: 767.98px) {
+    .sopa-nav .nav-link.active::after { left: 0; right: auto; top: .4rem; bottom: .4rem; width: 3px; height: auto; border-radius: 0 3px 3px 0; }
+    .sopa-nav .nav-link { padding-left: .75rem; }
+}
+.sopa-nav .btn-outline-light {
+    --bs-btn-color: #E3ECE7;
+    --bs-btn-border-color: rgba(227, 236, 231, .28);
+    --bs-btn-hover-bg: rgba(255, 255, 255, .1);
+    --bs-btn-hover-border-color: rgba(227, 236, 231, .45);
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-active-bg: rgba(255, 255, 255, .16);
+    --bs-btn-active-color: #FFFFFF;
+}
+.sopa-nav #global-speed { font-weight: 500; }
+
+/* Logo en el login: apilado; el texto toma el color de la tinta o blanco */
+.sopa-logo { color: var(--bs-emphasis-color); }
+.login-logo { width: 150px; height: auto; display: block; margin: 0 auto; }
+
+/* ── Botones ─────────────────────────────────────────── */
+.btn { --bs-btn-font-weight: 500; }
+.btn-primary {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-bg: var(--sopa-verde-700);
+    --bs-btn-border-color: var(--sopa-verde-700);
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--sopa-verde-800);
+    --bs-btn-hover-border-color: var(--sopa-verde-800);
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: var(--sopa-verde-900);
+    --bs-btn-active-border-color: var(--sopa-verde-900);
+    --bs-btn-disabled-color: #FFFFFF;
+    --bs-btn-disabled-bg: var(--sopa-verde-700);
+    --bs-btn-disabled-border-color: var(--sopa-verde-700);
+    --bs-btn-focus-shadow-rgb: 31, 158, 110;
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--bs-link-color);
+    --bs-btn-border-color: var(--bs-link-color);
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--sopa-verde-700);
+    --bs-btn-hover-border-color: var(--sopa-verde-700);
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: var(--sopa-verde-800);
+    --bs-btn-active-border-color: var(--sopa-verde-800);
+    --bs-btn-focus-shadow-rgb: 31, 158, 110;
+}
+.btn-outline-success {
+    --bs-btn-color: var(--bs-link-color);
+    --bs-btn-border-color: var(--bs-link-color);
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--sopa-verde-700);
+    --bs-btn-hover-border-color: var(--sopa-verde-700);
+    --bs-btn-active-bg: var(--sopa-verde-800);
+    --bs-btn-active-border-color: var(--sopa-verde-800);
+}
+.btn-outline-secondary {
+    --bs-btn-color: var(--sopa-btn-quiet-color);
+    --bs-btn-border-color: var(--sopa-btn-quiet-border);
+    --bs-btn-hover-color: var(--bs-emphasis-color);
+    --bs-btn-hover-bg: var(--sopa-btn-quiet-hover);
+    --bs-btn-hover-border-color: var(--sopa-btn-quiet-border);
+    --bs-btn-active-color: var(--bs-emphasis-color);
+    --bs-btn-active-bg: var(--sopa-btn-quiet-hover);
+    --bs-btn-active-border-color: var(--sopa-btn-quiet-border);
+}
+.btn-outline-danger {
+    --bs-btn-color: var(--bs-danger-text-emphasis);
+    --bs-btn-border-color: var(--bs-danger-border-subtle);
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--sopa-rojo);
+    --bs-btn-hover-border-color: var(--sopa-rojo);
+    --bs-btn-active-bg: #A33024;
+    --bs-btn-active-border-color: #A33024;
+}
+.btn-outline-warning {
+    --bs-btn-color: var(--bs-warning-text-emphasis);
+    --bs-btn-border-color: var(--bs-warning-border-subtle);
+    --bs-btn-hover-color: var(--sopa-tinta);
+    --bs-btn-hover-bg: var(--sopa-elote);
+    --bs-btn-hover-border-color: var(--sopa-elote);
+    --bs-btn-active-color: var(--sopa-tinta);
+    --bs-btn-active-bg: var(--sopa-elote-600);
+    --bs-btn-active-border-color: var(--sopa-elote-600);
+}
+/* Acción principal: amarillo elote con texto en tinta (9.3:1), como "+ Nueva descarga" */
+.btn-elote {
+    --bs-btn-color: var(--sopa-tinta);
+    --bs-btn-bg: var(--sopa-elote);
+    --bs-btn-border-color: var(--sopa-elote);
+    --bs-btn-hover-color: var(--sopa-tinta);
+    --bs-btn-hover-bg: var(--sopa-elote-600);
+    --bs-btn-hover-border-color: var(--sopa-elote-600);
+    --bs-btn-active-color: var(--sopa-tinta);
+    --bs-btn-active-bg: #CF9F12;
+    --bs-btn-active-border-color: #CF9F12;
+    --bs-btn-disabled-color: var(--sopa-tinta);
+    --bs-btn-disabled-bg: var(--sopa-elote);
+    --bs-btn-disabled-border-color: var(--sopa-elote);
+    --bs-btn-focus-shadow-rgb: 244, 196, 48;
+    --bs-btn-font-weight: 600;
+}
+
+/* "Amarillo" como texto o ícono: en claro se cambia a ocre legible; en oscuro va el elote */
+[data-bs-theme="light"] .text-warning { color: var(--sopa-ocre) !important; }
+[data-bs-theme="dark"] .text-warning { color: var(--sopa-elote) !important; }
+[data-bs-theme="dark"] .text-danger { color: var(--bs-danger-text-emphasis) !important; }
+.text-success { color: var(--bs-link-color) !important; }
+.text-brand { color: var(--sopa-verde) !important; }
+
+/* ── Formularios ─────────────────────────────────────── */
+.form-control:focus, .form-select:focus {
+    border-color: var(--sopa-verde);
+    box-shadow: 0 0 0 .25rem rgba(31, 158, 110, .22);
+}
+.form-check-input:focus { border-color: var(--sopa-verde); box-shadow: 0 0 0 .25rem rgba(31, 158, 110, .22); }
+.form-check-input:checked { background-color: var(--sopa-verde-700); border-color: var(--sopa-verde-700); }
+.form-switch .form-check-input:focus:not(:checked) {
+    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%231F9E6E'/%3e%3c/svg%3e");
+}
+.nav-tabs .nav-link.active, .nav-pills .nav-link.active { font-weight: 500; }
+.nav-pills { --bs-nav-pills-link-active-bg: var(--sopa-verde-700); }
+.dropdown-menu { --bs-dropdown-link-active-bg: var(--sopa-verde-700); }
+.list-group { --bs-list-group-active-bg: var(--sopa-verde-700); --bs-list-group-active-border-color: var(--sopa-verde-700); }
+.page-link { --bs-pagination-active-bg: var(--sopa-verde-700); --bs-pagination-active-border-color: var(--sopa-verde-700); }
+
+/* ── Tarjetas planas con borde fino, como en la hoja de marca ── */
+.card { --bs-card-border-color: var(--bs-border-color); --bs-card-cap-bg: transparent; box-shadow: none !important; }
+.card-header { padding-top: .85rem; padding-bottom: .85rem; }
+.modal { --bs-modal-border-color: var(--bs-border-color); }
+.modal-content { border-radius: var(--bs-border-radius-xl); }
+.toast { --bs-toast-border-radius: var(--bs-border-radius-lg); }
+.badge { font-weight: 500; }
+.text-bg-warning { color: var(--sopa-tinta) !important; }
+/* Etiqueta "Completada": suave, para no confundirse con "Descargando" (verde lleno) */
+.text-bg-done {
+    color: var(--bs-success-text-emphasis) !important;
+    background-color: var(--bs-success-bg-subtle) !important;
+    box-shadow: inset 0 0 0 1px var(--bs-success-border-subtle);
+}
+
+/* ── Barras de progreso: pista gris, relleno verde pozole ── */
+.progress, .progress-stacked {
+    --bs-progress-bg: var(--sopa-track);
+    --bs-progress-bar-bg: var(--sopa-verde);
+    --bs-progress-border-radius: 999px;
+}
+.progress-bar.bg-success { background-color: var(--sopa-verde) !important; }
+.progress-bar.bg-warning { background-color: var(--sopa-elote) !important; }
+
+/* Estado vacío con el símbolo de la marca */
+.empty-symbol { width: 64px; height: 64px; display: block; margin: 0 auto .75rem; opacity: .9; }
+
 .dl-card .progress {
     height: 10px;
 }
@@ -19,11 +348,11 @@
     font-variant-numeric: tabular-nums;
 }
 
-.dl-card[data-status="done"] .progress-bar { background-color: var(--bs-success); }
-.dl-card[data-status="paused"] .progress-bar { background-color: var(--bs-warning); }
+.dl-card[data-status="done"] .progress-bar { background-color: var(--sopa-verde); }
+.dl-card[data-status="paused"] .progress-bar { background-color: var(--sopa-elote); }
 .dl-card[data-status="error"] .progress-bar,
 .dl-card[data-status="cancelled"] .progress-bar { background-color: var(--bs-danger); }
-.dl-card[data-status="queued"] .progress-bar { background-color: var(--bs-secondary); }
+.dl-card[data-status="queued"] .progress-bar { background-color: var(--sopa-gris-300); }
 
 /* ── Modal de agregar ─────────────────────────────── */
 #add-modal .tab-content { overflow: hidden; }
@@ -47,14 +376,16 @@
 }
 
 /* ── Gráfica de tráfico de red ────────────────────── */
-/* Colores de serie validados (paleta categórica: azul / naranja), con su versión para modo oscuro */
+/* Series de la marca: bajada = verde pozole, subida = elote oscurecido a ocre.
+   Validados con el validador de paletas (banda de luminosidad, daltonismo y 3:1
+   contra la superficie): el elote puro (1.6:1 sobre blanco) no se distingue. */
 .net-card {
-    --net-rx: #257de0;
-    --net-tx: #f47230;
+    --net-rx: #1F9E6E;
+    --net-tx: #B5830B;
 }
 [data-bs-theme="dark"] .net-card {
-    --net-rx: #338ced;
-    --net-tx: #e76624;
+    --net-rx: #2BB984;
+    --net-tx: #C4930F;
 }
 .net-legend { font-variant-numeric: tabular-nums; }
 .net-legend b { font-weight: 600; }

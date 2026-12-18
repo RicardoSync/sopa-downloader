@@ -122,6 +122,25 @@ deploy/                 install.sh y render.php (genera aria2.conf, unidades sys
   elegir tu chat o grupo y *Enviar prueba*. Eventos: agregada, completada (con tamaño, duración y velocidad media),
   error (con el motivo), cancelada y reiniciada. Si defines `APP_URL` en `.env`, el aviso trae un enlace a la app.
 
+## Identidad visual
+
+El frontend sigue la marca de `marca/` (concepto "Cuenco": la flecha de descarga cae en un tazón).
+
+| Color | Hex | Uso en la app |
+|---|---|---|
+| Verde pozole | `#1F9E6E` | logo, barras de progreso, serie de bajada en la gráfica |
+| Verde pozole oscuro | `#157F57` | botones y enlaces (5:1 con blanco; el verde base da 3.4:1) |
+| Amarillo elote | `#F4C430` | acción principal (**Agregar**, **Descargar**) con texto en Tinta |
+| Tinta | `#0F2A22` | texto en modo claro, barra superior, fondo en modo oscuro |
+| Papel | `#F1F7F2` | fondo de página en modo claro |
+
+- El tema vive al inicio de `public/assets/css/app.css` y sobreescribe las variables de Bootstrap en modo claro y oscuro.
+- El logo está en línea en `app/Views/partials/logo.php`, con el texto en `currentColor`: Tinta en fondo claro y blanco en oscuro. En la barra mide 34 px de alto (99 px de ancho), por encima del mínimo de 96 px.
+- Los favicons y el manifest se copiaron de `marca/3-web-y-app/` a `public/assets/brand/`.
+- La letra es Ubuntu, servida desde `public/assets/fonts/` con su licencia (`LICENCE.txt`).
+- El amarillo nunca va como texto sobre fondo claro. Donde Bootstrap usaría `text-warning` en modo claro se cambia a ocre `#8A6500`.
+- En la gráfica, la subida usa elote oscurecido (`#B5830B` en claro, `#C4930F` en oscuro), porque el elote puro se pierde sobre blanco.
+
 ## Seguridad
 
 * Solo `public/` es accesible por web (Alias de Apache). `.env`, `app/` y `storage/` devuelven 403.
